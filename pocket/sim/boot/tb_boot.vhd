@@ -174,9 +174,9 @@ begin
       hsync => hsync, vsync => vsync, hblank => hblank, vblank => vblank, video_ce => video_ce,
       video_interlace => video_interlace, video_r => video_r, video_g => video_g, video_b => video_b,
       video_hResMode => video_hResMode,
-      KeyTriangle => '0', KeyCircle => '0', KeyCross => '0', KeySquare => '0', KeySelect => '0', KeyStart => '0',
-      KeyRight => '0', KeyLeft => '0', KeyUp => '0', KeyDown => '0', KeyR1 => '0', KeyR2 => '0', KeyR3 => '0',
-      KeyL1 => '0', KeyL2 => '0', KeyL3 => '0',
+      KeyTriangle => "00", KeyCircle => "00", KeyCross => "00", KeySquare => "00", KeySelect => "00", KeyStart => "00",
+      KeyRight => "00", KeyLeft => "00", KeyUp => "00", KeyDown => "00", KeyR1 => "00", KeyR2 => "00", KeyR3 => "00",
+      KeyL1 => "00", KeyL2 => "00", KeyL3 => "00", PadPortEnable2 => '0', PadPortDigital2 => '0',
       sound_out_left => snd_l, sound_out_right => snd_r, debug_out => core_debug,
       ss_req => ss_req, ss_restore => ss_restore, ss_status => "000000" & ss_released & ss_restore, ss_cmd => ss_cmd,
       ss_cmd_we => ss_cmd_we

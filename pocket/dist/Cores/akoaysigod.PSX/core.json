@@ -7,8 +7,8 @@
             "description": "PlayStation (PSX_MiSTer core, trimmed for the Pocket). Test build: CD games from instance JSONs, memory card 1 saved per game, save states (Memories, sleep).",
             "author": "akoaysigod",
             "url": "https://github.com/akoaysigod/pocket_psx_core",
-            "version": "0.3.3",
-            "date_release": "2026-11-22"
+            "version": "0.4",
+            "date_release": "2026-12-22"
         },
         "framework": {
             "target_product": "Analogue Pocket",

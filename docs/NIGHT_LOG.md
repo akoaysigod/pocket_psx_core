@@ -1122,3 +1122,34 @@ implementation:
   14.09 ms. It fails the same way on 024ea37 (0.3), 1d2a8b6 (0.2.1) and 3e4be8d (the area pass, #11), although the 2026-10-18/19 entry
   says seed 2 1M PASS. dma.vhd is not touched here. Cause not looked at.
 - Not run: spu_timing (no PASS / FAIL, spu.vhd unchanged since 0.3) and audio48 (needs an input file).
+
+## 2026-12-22: player 2 (branch two-players from main 091b698)
+- A second controller on the Dock is a digital pad in port 2, as a PlayStation with two pads; with none port 2 is
+  empty. No multitap, no memory card in slot 2 (still cut), no analog / rumble.
+- pocket_psx: cont2_key (APF, clk_74a). Port 2 is plugged in (PadPortEnable2 = PadPortDigital2 = '1') while the
+  type field cont2_key(31:28) is 2 or 3 (docked game controller without / with analog); 0 is nothing, 4 / 5 a
+  keyboard / mouse, whose key bits mean other things. The type is decoded to one bit in clk_74a before the two-register
+  crossing; the 16 keys cross like controller 1's. The L2 / R2 combos stay on player 1 (a docked pad has L2 / R2).
+- make_core_wrapper.py: the Key* ports are 2 bits (player 1, player 2), PadPortEnable2 / PadPortDigital2 live;
+  psx_pocket_core.vhd regenerated (main's generator reproduces main's wrapper byte for byte). core_top.v passes
+  cont2_key. input.json unchanged: agg23's 4-player NES / SNES cores also list one controller there.
+- sim/joypad_pad PORT2=true: port 2 has a digital pad with its own random keys, plugged in / pulled out at random,
+  half the transfers on port 2; against upstream's joypad_pad, every output every clock. 2M cycles, seeds 1-3:
+  PASS, 0 mismatch cycles (port 2 acks 5,268 / 3,546 / 4,817). Without PORT2 seed 1 still PASS. Mutation: port 2
+  answering with pad 1's keys: FAIL (215,161 mismatch cycles).
+- New pocket/sim/pocket_pad2: pocket_psx with a stub core; random keys and types on cont1_key / cont2_key (cont2's bits
+  27:16 random too), the stub's inputs checked after each change: Key*(0) / Key*(1) per button in APF order,
+  PadPortEnable2 / PadPortDigital2 only for types 2 / 3, every key seen pressed and released, all 16 types. 3,000
+  steps, seeds 1 and 2: PASS. Mutants caught: up / down swapped for player 2, type 1 taken instead of 2, PadPortDigital2
+  tied high.
+- pocket/sim/pocket_ss (pocket_psx's port list changed): PASS.
+- Synthesis against main 091b698 (MAPONLY, same Quartus): ALMs needed (estimate) 16,924 -> 16,987, combinational
+  ALUTs 26,305 -> 26,349, registers 20,208 -> 20,280; joypad 469 -> 474 ALUTs, joypad_pad 111 -> 115.
+- Boot sim (pocket/sim/boot, 60 ms, FAST_RESET=1, port 2 empty): report identical to main's.
+- Fit (Quartus 25.1, 12 seeds): seed 12 the only clean one, 17,096 / 18,480 ALMs (main's seed 10: 17,119), worst
+  slack +0.010 ns (Fast 0C hold, core1); worst setup +0.114 ns (Slow 0C, core2). The other seeds, worst corner:
+  1 -0.077, 2 -0.016, 3 -0.076, 4 -0.015, 5 -0.159, 6 -0.062, 7 -0.220, 8 -0.068, 9 -0.030, 10 -0.010, 11 -0.349
+  (main: 1 clean seed out of 10 too). Bitstream: builds/p2s12/pocket/src/fpga/output_files/ap_core.rbf_r.
+- Not tried on hardware yet.
+- Version 0.4 (core.json version and date; 0.3.2 was the last release, the area passes #20 / #23 came after it):
+  the seed 12 bitstream packaged, releases/akoaysigod.PSX_0.4_p2s12.zip, for a hardware test before release.

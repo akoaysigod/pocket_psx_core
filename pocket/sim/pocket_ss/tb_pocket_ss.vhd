@@ -109,7 +109,7 @@ begin
       memcard_rd_data => rd_data,
       datatable_addr => open, datatable_q => (others => '0'), datatable_wren => open, datatable_data => open,
       dsr_read => open, dsr_id => open, dsr_offset => open, dsr_bridgeaddr => open, dsr_length => open, dsr_done => '0',
-      cont1_key => (others => '0'), loader_overflow => open,
+      cont1_key => (others => '0'), cont2_key => (others => '0'), loader_overflow => open,
       ss_supported => ss_supported, ss_start => ss_start, ss_start_ack => ss_start_ack, ss_start_busy => ss_start_busy,
       ss_start_ok => ss_start_ok, ss_start_err => ss_start_err, ss_load => ss_load, ss_load_ack => ss_load_ack,
       ss_load_busy => ss_load_busy, ss_load_ok => ss_load_ok, ss_load_err => ss_load_err,

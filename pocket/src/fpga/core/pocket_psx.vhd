@@ -8,6 +8,8 @@
 --    (pocket_memcard)
 --  * controller 1 (APF cont1_key) -> PSX digital pad, L2 / R2 also from button combos (pocket_buttons) as chosen in
 --    Core Settings (interact.json: bridge writes to 0x80000000 / 0x80000004)
+--  * controller 2 (APF cont2_key) -> PSX digital pad in port 2, plugged in while APF reports a docked game controller
+--    there (type 2 or 3); otherwise port 2 is empty, as on a PlayStation with one pad
 --  * video: core output (clkvid, 53.69 MHz, one pixel per video_ce) -> Pocket scaler signals on clkpix (half of
 --    clkvid, same PLL; APF takes pixel clocks up to ~50 MHz), video_skip on clocks without a new pixel, scaler slot
 --    0-4 = width 256/320/368/512/640 sent when DE falls
@@ -50,7 +52,8 @@ entity pocket_psx is
       dsr_length         : out std_logic_vector(31 downto 0);
       dsr_done           : in  std_logic;
       cont1_key          : in  std_logic_vector(31 downto 0);
-      loader_overflow    : out std_logic;   -- sticky, for debugging (BIOS words lost)
+      cont2_key          : in  std_logic_vector(31 downto 0);
+      loader_overflow   : out std_logic;   -- sticky, for debugging (BIOS words lost)
       -- APF save states (core_bridge_cmd, clk_74a): the state is the bridge window 0x50000000-0x503FFFFF (see
       -- "save states" below). savestate_supported is always set: APF asks once, when the core loads (maybe before
       -- the save-state routine, data slot 0x10000000, is written); without the routine a save or load is refused
@@ -316,6 +319,9 @@ architecture arch of pocket_psx is
    -- controller
    signal keys_s1, keys_s2 : std_logic_vector(15 downto 0) := (others => '0');
    signal keys_pad       : std_logic_vector(15 downto 0);
+   signal keys2_s1, keys2_s2 : std_logic_vector(15 downto 0) := (others => '0');
+   signal pad2_74        : std_logic := '0';   -- controller 2 is a docked game controller (clk_74a)
+   signal pad2_s1, pad2_s2 : std_logic := '0';
    signal cfg_r2_74, cfg_l2_74 : std_logic_vector(1 downto 0) := "00";   -- Core Settings "R2 button" / "L2 button"
    signal cfg_s1, cfg_s2 : std_logic_vector(3 downto 0) := (others => '0');
 
@@ -648,6 +654,32 @@ begin
    ibuttons : entity work.pocket_buttons
    port map (clk => clk1x, cfg_r2 => cfg_s2(3 downto 2), cfg_l2 => cfg_s2(1 downto 0), keys_in => keys_s2, keys_out => keys_pad);
 
+   ---------------------------------------------------------------- controller 2
+   -- cont2_key(31:28) is the device type: 0 nothing, 2 / 3 docked game controller (without / with analog), 4 / 5
+   -- keyboard / mouse (other key bits). Port 2 has a digital pad only for 2 / 3. The type is decoded to one bit in
+   -- clk_74a, so the crossing sees one bit change; the keys cross like controller 1's (each bit on its own: the game
+   -- reads the pad once per frame). No L2 / R2 combos: a docked controller has L2 / R2.
+   process (clk_74a)
+   begin
+      if rising_edge(clk_74a) then
+         if (cont2_key(31 downto 28) = x"2" or cont2_key(31 downto 28) = x"3") then
+            pad2_74 <= '1';
+         else
+            pad2_74 <= '0';
+         end if;
+      end if;
+   end process;
+
+   process (clk1x)
+   begin
+      if rising_edge(clk1x) then
+         keys2_s1 <= cont2_key(15 downto 0);
+         keys2_s2 <= keys2_s1;
+         pad2_s1  <= pad2_74;
+         pad2_s2  <= pad2_s1;
+      end if;
+   end process;
+
    ---------------------------------------------------------------- the core
    ipsx : entity work.psx_pocket_core
    port map
@@ -682,12 +714,18 @@ begin
       hsync => hsync, vsync => vsync, hblank => hblank, vblank => vblank, video_ce => video_ce,
       video_interlace => open, video_r => video_r, video_g => video_g, video_b => video_b,
       video_hResMode => video_hResMode,
-      -- APF cont1_key: 0 up, 1 down, 2 left, 3 right, 4 A, 5 B, 6 X, 7 Y, 8 L1, 9 R1, 10 L2, 11 R2,
+      -- APF cont1_key / cont2_key: 0 up, 1 down, 2 left, 3 right, 4 A, 5 B, 6 X, 7 Y, 8 L1, 9 R1, 10 L2, 11 R2,
       -- 12 L3, 13 R3, 14 select, 15 start. PSX: cross = B, circle = A, square = Y, triangle = X.
-      KeyUp => keys_pad(0), KeyDown => keys_pad(1), KeyLeft => keys_pad(2), KeyRight => keys_pad(3),
-      KeyCircle => keys_pad(4), KeyCross => keys_pad(5), KeyTriangle => keys_pad(6), KeySquare => keys_pad(7),
-      KeyL1 => keys_pad(8), KeyR1 => keys_pad(9), KeyL2 => keys_pad(10), KeyR2 => keys_pad(11),
-      KeyL3 => keys_pad(12), KeyR3 => keys_pad(13), KeySelect => keys_pad(14), KeyStart => keys_pad(15),
+      -- Key*(0): player 1 (port 1), Key*(1): player 2 (port 2)
+      KeyUp => keys2_s2(0) & keys_pad(0), KeyDown => keys2_s2(1) & keys_pad(1),
+      KeyLeft => keys2_s2(2) & keys_pad(2), KeyRight => keys2_s2(3) & keys_pad(3),
+      KeyCircle => keys2_s2(4) & keys_pad(4), KeyCross => keys2_s2(5) & keys_pad(5),
+      KeyTriangle => keys2_s2(6) & keys_pad(6), KeySquare => keys2_s2(7) & keys_pad(7),
+      KeyL1 => keys2_s2(8) & keys_pad(8), KeyR1 => keys2_s2(9) & keys_pad(9),
+      KeyL2 => keys2_s2(10) & keys_pad(10), KeyR2 => keys2_s2(11) & keys_pad(11),
+      KeyL3 => keys2_s2(12) & keys_pad(12), KeyR3 => keys2_s2(13) & keys_pad(13),
+      KeySelect => keys2_s2(14) & keys_pad(14), KeyStart => keys2_s2(15) & keys_pad(15),
+      PadPortEnable2 => pad2_s2, PadPortDigital2 => pad2_s2,
       sound_out_left => snd_l, sound_out_right => snd_r, sound_tick => snd_tick, sound_valid => snd_valid,
       debug_out => core_debug
    );

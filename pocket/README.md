@@ -49,6 +49,8 @@ its own; Pocket Sync and Pupdate make it from `Cores/akoaysigod.PSX/instance-pac
 2. Picture: size and position (video modes 256/320/368/512/640 wide, set in `video.json`), colours.
 3. Sound: BIOS boot sound.
 4. Controls: d-pad, A = Circle, B = Cross, X = Triangle, Y = Square, L/R = L1/R1, Select, Start.
+   Docked, a second controller is player 2 (a digital pad in port 2, with the same button layout); with no second
+   controller port 2 is empty, as on a PlayStation with one pad.
 5. Disc: the BIOS logo, then the game starts (Symphony of the Night: Konami logo and the opening movies, then the intro).
 6. Memory card: save in game, quit the core, start again, load.
 
