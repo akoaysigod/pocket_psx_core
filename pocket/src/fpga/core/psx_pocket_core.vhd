@@ -85,22 +85,24 @@ entity psx_pocket_core is
       video_g : out std_logic_vector(7 downto 0);
       video_b : out std_logic_vector(7 downto 0);
       video_hResMode : out std_logic_vector(2 downto 0);
-      KeyTriangle : in std_logic;
-      KeyCircle : in std_logic;
-      KeyCross : in std_logic;
-      KeySquare : in std_logic;
-      KeySelect : in std_logic;
-      KeyStart : in std_logic;
-      KeyRight : in std_logic;
-      KeyLeft : in std_logic;
-      KeyUp : in std_logic;
-      KeyDown : in std_logic;
-      KeyR1 : in std_logic;
-      KeyR2 : in std_logic;
-      KeyR3 : in std_logic;
-      KeyL1 : in std_logic;
-      KeyL2 : in std_logic;
-      KeyL3 : in std_logic;
+      PadPortEnable2 : in std_logic;
+      PadPortDigital2 : in std_logic;
+      KeyTriangle : in std_logic_vector(1 downto 0);
+      KeyCircle : in std_logic_vector(1 downto 0);
+      KeyCross : in std_logic_vector(1 downto 0);
+      KeySquare : in std_logic_vector(1 downto 0);
+      KeySelect : in std_logic_vector(1 downto 0);
+      KeyStart : in std_logic_vector(1 downto 0);
+      KeyRight : in std_logic_vector(1 downto 0);
+      KeyLeft : in std_logic_vector(1 downto 0);
+      KeyUp : in std_logic_vector(1 downto 0);
+      KeyDown : in std_logic_vector(1 downto 0);
+      KeyR1 : in std_logic_vector(1 downto 0);
+      KeyR2 : in std_logic_vector(1 downto 0);
+      KeyR3 : in std_logic_vector(1 downto 0);
+      KeyL1 : in std_logic_vector(1 downto 0);
+      KeyL2 : in std_logic_vector(1 downto 0);
+      KeyL3 : in std_logic_vector(1 downto 0);
       sound_out_left : out std_logic_vector(15 downto 0);
       sound_out_right : out std_logic_vector(15 downto 0);
       sound_tick : out std_logic;
@@ -286,8 +288,8 @@ begin
       PadPortJustif1 => '0',
       PadPortStick1 => '0',
       PadPortPopn1 => '0',
-      PadPortEnable2 => '0',
-      PadPortDigital2 => '0',
+      PadPortEnable2 => PadPortEnable2,
+      PadPortDigital2 => PadPortDigital2,
       PadPortAnalog2 => '0',
       PadPortMouse2 => '0',
       PadPortGunCon2 => '0',
@@ -297,22 +299,22 @@ begin
       PadPortJustif2 => '0',
       PadPortStick2 => '0',
       PadPortPopn2 => '0',
-      KeyTriangle => "000" & KeyTriangle,
-      KeyCircle => "000" & KeyCircle,
-      KeyCross => "000" & KeyCross,
-      KeySquare => "000" & KeySquare,
-      KeySelect => "000" & KeySelect,
-      KeyStart => "000" & KeyStart,
-      KeyRight => "000" & KeyRight,
-      KeyLeft => "000" & KeyLeft,
-      KeyUp => "000" & KeyUp,
-      KeyDown => "000" & KeyDown,
-      KeyR1 => "000" & KeyR1,
-      KeyR2 => "000" & KeyR2,
-      KeyR3 => "000" & KeyR3,
-      KeyL1 => "000" & KeyL1,
-      KeyL2 => "000" & KeyL2,
-      KeyL3 => "000" & KeyL3,
+      KeyTriangle => "00" & KeyTriangle,
+      KeyCircle => "00" & KeyCircle,
+      KeyCross => "00" & KeyCross,
+      KeySquare => "00" & KeySquare,
+      KeySelect => "00" & KeySelect,
+      KeyStart => "00" & KeyStart,
+      KeyRight => "00" & KeyRight,
+      KeyLeft => "00" & KeyLeft,
+      KeyUp => "00" & KeyUp,
+      KeyDown => "00" & KeyDown,
+      KeyR1 => "00" & KeyR1,
+      KeyR2 => "00" & KeyR2,
+      KeyR3 => "00" & KeyR3,
+      KeyL1 => "00" & KeyL1,
+      KeyL2 => "00" & KeyL2,
+      KeyL3 => "00" & KeyL3,
       ToggleDS => "0000",
       Analog1XP1 => (others => '0'),
       Analog1YP1 => (others => '0'),

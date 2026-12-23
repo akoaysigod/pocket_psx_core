@@ -628,6 +628,7 @@ pocket_psx ipsx (
     .dsr_length       ( target_dataslot_length ),
     .dsr_done         ( target_dataslot_done ),
     .cont1_key        ( cont1_key ),
+    .cont2_key        ( cont2_key ),
     .loader_overflow  ( loader_overflow ),
     .ss_supported     ( savestate_supported ),
     .ss_start         ( savestate_start ),

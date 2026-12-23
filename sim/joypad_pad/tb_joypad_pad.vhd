@@ -3,7 +3,9 @@
 -- 01 / 42 / 43-4D / 00 and random ones, deselects, port changes, ce gaps, resets) with the pad
 -- configuration of the Pocket (port 1 digital pad with random keys, port 2 off); with ANYPAD the pad type
 -- of port 1 changes at random (all types, NeGcon rumble on / off) to check the parts that hold for every
--- pad type. Every output is compared on every clock.
+-- pad type. With PORT2 port 2 has a digital pad too (its own random keys), plugged in and pulled out at
+-- random as a docked controller 2 is, and half the transfers go to port 2; with ANYPAD as well its type also
+-- changes at random. Every output is compared on every clock.
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
@@ -16,7 +18,8 @@ entity tb_joypad_pad is
    (
       NUM_CYCLES : integer := 2000000;
       SEED       : integer := 1;
-      ANYPAD     : boolean := false
+      ANYPAD     : boolean := false;
+      PORT2      : boolean := false
    );
 end entity;
 
@@ -50,6 +53,7 @@ architecture sim of tb_joypad_pad is
 
    signal mismatches : integer := 0;
    signal acks       : integer := 0;
+   signal acks2      : integer := 0;   -- of them from port 2
    signal bytes      : integer := 0;
    signal done       : boolean := false;
 
@@ -119,6 +123,8 @@ begin
       variable c : integer := 0;
       variable keys : std_logic_vector(15 downto 0) := (others => '0');
       variable ptype : integer := 0;
+      variable keys2 : std_logic_vector(15 downto 0) := (others => '0');
+      variable ptype2 : integer := 8;   -- 8: no pad
       variable b : integer;
       impure function rnd(n : integer) return integer is
       begin
@@ -137,6 +143,14 @@ begin
          if (rnd(5000) = 0) then keys := std_logic_vector(to_unsigned(rnd(65536), 16)); end if;
          if (ANYPAD and rnd(20000) = 0) then ptype := rnd(9); neGconRumble <= '1' when rnd(2) = 0 else '0'; end if;
          joypad1 <= pad(ptype, keys);
+         if (PORT2) then
+            if (rnd(5000) = 0) then keys2 := std_logic_vector(to_unsigned(rnd(65536), 16)); end if;
+            if (rnd(50000) = 0) then   -- controller 2 plugged in / pulled out
+               if (ptype2 = 8) then ptype2 := 0; else ptype2 := 8; end if;
+            end if;
+            if (ANYPAD and rnd(20000) = 0) then ptype2 := rnd(9); end if;
+            joypad2 <= pad(ptype2, keys2);
+         end if;
       end procedure;
    begin
       s1 := SEED; s2 := SEED * 31 + 7;
@@ -145,7 +159,11 @@ begin
       for i in 0 to 9 loop tick; end loop;
       while (c < NUM_CYCLES) loop
          -- one transfer: select, a few bytes, deselect
-         if (rnd(8) = 0) then portNr <= 1; else portNr <= 0; end if;
+         if (PORT2) then
+            if (rnd(2) = 0) then portNr <= 1; else portNr <= 0; end if;
+         else
+            if (rnd(8) = 0) then portNr <= 1; else portNr <= 0; end if;
+         end if;
          selected     <= '1';
          slotIdle     <= '1';
          if (rnd(20) = 0) then slotIdle <= '0'; end if;
@@ -181,8 +199,8 @@ begin
       end loop;
       done <= true;
       wait for 20 ns;
-      report "DONE cycles=" & integer'image(c) & " bytes=" & integer'image(bytes) & " acks=" & integer'image(acks) & " mismatch_cycles=" & integer'image(mismatches);
-      if (mismatches = 0 and acks > 1000) then report "PASS"; else report "FAIL"; end if;
+      report "DONE cycles=" & integer'image(c) & " bytes=" & integer'image(bytes) & " acks=" & integer'image(acks) & " port2_acks=" & integer'image(acks2) & " mismatch_cycles=" & integer'image(mismatches);
+      if (mismatches = 0 and acks > 1000 and (acks2 > 1000 or not PORT2)) then report "PASS"; else report "FAIL"; end if;
       wait;
    end process;
 
@@ -197,6 +215,7 @@ begin
             mismatches <= mismatches + 1;
          end if;
          if (o_ref.ack = '1') then acks <= acks + 1; end if;
+         if (o_ref.ack = '1' and portNr = 1) then acks2 <= acks2 + 1; end if;
       end if;
    end process;
 

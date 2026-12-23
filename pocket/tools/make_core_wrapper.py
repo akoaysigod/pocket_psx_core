@@ -39,12 +39,12 @@ TIE = {
 }
 for p in ('Mouse', 'GunCon', 'neGcon', 'Wheel', 'DS', 'Justif', 'Stick', 'Popn', 'Analog'):
     TIE['PadPort%s1' % p] = "'0'"
-for p in ('Enable', 'Digital', 'Analog', 'Mouse', 'GunCon', 'neGcon', 'Wheel', 'DS', 'Justif', 'Stick', 'Popn'):
-    TIE['PadPort%s2' % p] = "'0'"
+for p in ('Analog', 'Mouse', 'GunCon', 'neGcon', 'Wheel', 'DS', 'Justif', 'Stick', 'Popn'):   # port 2: a digital pad
+    TIE['PadPort%s2' % p] = "'0'"                                                              # (Enable / Digital live)
 for n in ('1X', '1Y', '2X', '2Y'):
     for pl in '1234':
         TIE['Analog%sP%s' % (n, pl)] = '(others => \'0\')'
-KEYS = [n for n, d, t in ports if n.startswith('Key')]   # player 1 only: bit 0 live
+KEYS = [n for n, d, t in ports if n.startswith('Key')]   # players 1 and 2: bits 0 / 1 live (port 1 / port 2)
 # outputs of cut features: left open
 OPEN = re.compile(r'^(Rumble|memcard2_|Cheats_|cheats_active|validSStates|state_loaded|transmitValueSnac|selected|clk9Snac|beginTransferSnac|cd_hps_lba_sim|padMode|region_out|DisplayWidth|DisplayHeight|DisplayOffsetX|DisplayOffsetY|video_fbmode|video_fb24|video_frameindex|video_isPal)')  # Pocket: MiSTer scaler/framebuffer-only outputs left open
 
@@ -56,8 +56,8 @@ for n, d, t in ports:
     if d == 'in' and n in TIE:
         maps.append('%s => %s' % (n, TIE[n]))
     elif n in KEYS:
-        wport.append('%s : in std_logic' % n)
-        maps.append('%s => "000" & %s' % (n, n))
+        wport.append('%s : in std_logic_vector(1 downto 0)' % n)
+        maps.append('%s => "00" & %s' % (n, n))
     elif d == 'out' and OPEN.match(n):
         maps.append('%s => open' % n)
     else:
